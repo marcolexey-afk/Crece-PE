@@ -1,0 +1,136 @@
+notepad
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siembra y Cosecha</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#c8f7c5, #fefefe);
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      max-width: 520px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4caf50;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:disabled { background: #aaa; }
+    .plant { font-size: 80px; margin: 10px 0; }
+    .shop { background:#f3f3f3; padding:10px; border-radius:12px; margin:10px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🌱 Siembra, Crece y Cosecha</h1>
+  <h3>ELO: <span id="elo">100</span></h3>
+
+  <div class="shop">
+    <h3>🛒 Tienda de Semillas</h3>
+    <button onclick="buyPack()">Comprar paquete (20 ELO)</button>
+    <p id="seedResult"></p>
+  </div>
+
+  <p id="status">Compra un paquete de semillas.</p>
+  <div class="plant" id="plant">🟤</div>
+
+  <button id="plantBtn" disabled>Sembrar</button>
+  <button id="harvestBtn" disabled>Cosechar</button>
+
+  <p id="timer"></p>
+  <p id="reward"></p>
+</div>
+
+<script>
+let elo = 100;
+let currentSeed = null;
+let harvestTime = 0;
+let timerInterval;
+
+const rarities = [
+  {name:'Común', chance:50, time:1},
+  {name:'Especial', chance:25, time:3},
+  {name:'Épico', chance:12, time:10},
+  {name:'Mítico', chance:7, time:30},
+  {name:'Legendario', chance:4, time:60},
+  {name:'Divino', chance:2, time:120}
+];
+
+const rewards = [
+  'Más ELO', 'Trigo tostado', 'Chicle serrano', 'Avión de papel',
+  'Rana de papel', 'Vasito de agua', '10 céntimos', 'Invitar una galleta'
+];
+
+function updateELO(){ document.getElementById('elo').textContent = elo; }
+
+function buyPack(){
+  if(elo < 20) return alert('No tienes suficiente ELO');
+  elo -= 20; updateELO();
+
+  let roll = Math.random()*100;
+  let sum = 0;
+  for(let r of rarities){
+    sum += r.chance;
+    if(roll <= sum){ currentSeed = r; break; }
+  }
+
+  document.getElementById('seedResult').textContent = `Obtuviste una semilla ${currentSeed.name}`;
+  document.getElementById('plantBtn').disabled = false;
+}
+
+plantBtn.onclick = () => {
+  document.getElementById('status').textContent = `Semilla ${currentSeed.name} sembrada`;
+  document.getElementById('plant').textContent = '🌱';
+  plantBtn.disabled = true;
+  harvestTime = currentSeed.time * 60; // minutos a segundos
+  startTimer();
+}
+
+function startTimer(){
+  updateTimer();
+  timerInterval = setInterval(() => {
+    harvestTime--;
+    updateTimer();
+    if(harvestTime <= 0){
+      clearInterval(timerInterval);
+      document.getElementById('plant').textContent = '🌳';
+      document.getElementById('status').textContent = '¡Lista para cosechar!';
+      harvestBtn.disabled = false;
+    }
+  },1000);
+}
+
+function updateTimer(){
+  document.getElementById('timer').textContent = `Tiempo restante: ${harvestTime}s`;
+}
+
+harvestBtn.onclick = () => {
+  harvestBtn.disabled = true;
+  const prize = rewards[Math.floor(Math.random()*rewards.length)];
+  if(prize === 'Más ELO') elo += 30;
+  updateELO();
+  document.getElementById('reward').textContent = `🎁 Recompensa: ${prize}`;
+  document.getElementById('status').textContent = 'Vuelve a comprar semillas';
+  document.getElementById('plant').textContent = '🟤';
+  currentSeed = null;
+}
+</script>
+
+</body>
+</html>
